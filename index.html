@@ -1,3 +1,4 @@
+<!-- index.html - Versão Completa Atualizada -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -5,8 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Game Booster Pro</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="theme-color" content="#0F0F0F">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
     <!-- Splash Screen -->
@@ -31,9 +36,14 @@
                 <i class="fas fa-rocket"></i>
                 <span>GB PRO</span>
             </div>
-            <div class="theme-indicator" id="theme-indicator">
-                <span class="dot"></span>
-                <span class="theme-name">Padrão</span>
+            <div class="header-actions">
+                <button class="theme-toggle" id="theme-toggle" onclick="toggleDarkMode()">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="theme-indicator" id="theme-indicator">
+                    <span class="dot"></span>
+                    <span class="theme-name">Padrão</span>
+                </div>
             </div>
         </header>
 
@@ -79,6 +89,14 @@
                     <p class="boost-status" id="boost-status">Sistema Otimizado</p>
                 </div>
 
+                <!-- API de Jogos - Status ao Vivo -->
+                <div class="live-games-section" id="live-games">
+                    <h3><i class="fas fa-satellite-dish"></i> Status dos Servidores</h3>
+                    <div class="live-games-grid" id="live-games-grid">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+
                 <div class="quick-actions">
                     <h3>Ações Rápidas</h3>
                     <div class="actions-grid">
@@ -94,9 +112,9 @@
                             <i class="fas fa-moon"></i>
                             <span>Modo Foco</span>
                         </button>
-                        <button class="action-card" onclick="showScreen('settings')">
-                            <i class="fas fa-cog"></i>
-                            <span>Configurar</span>
+                        <button class="action-card" onclick="showScreen('history')">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Histórico</span>
                         </button>
                     </div>
                 </div>
@@ -137,14 +155,140 @@
                 <p class="games-subtitle">Selecione um jogo para aplicar tema exclusivo</p>
                 
                 <div class="games-list" id="games-list">
-                    <!-- Jogos serão inseridos via JS -->
+                    <!-- Preenchido via JS -->
                 </div>
+
+                <!-- Integração API - Estatísticas do Jogador -->
+                <div class="player-stats-section" id="player-stats">
+                    <h3><i class="fas fa-trophy"></i> Estatísticas do Jogador</h3>
+                    <div class="player-stats-card">
+                        <div class="stat-row">
+                            <span>Partidas Hoje</span>
+                            <strong id="matches-today">0</strong>
+                        </div>
+                        <div class="stat-row">
+                            <span>Win Rate</span>
+                            <strong id="win-rate">0%</strong>
+                        </div>
+                        <div class="stat-row">
+                            <span>K/D Ratio</span>
+                            <strong id="kd-ratio">0.0</strong>
+                        </div>
+                        <div class="stat-row">
+                            <span>Tempo de Jogo</span>
+                            <strong id="play-time">0h</strong>
+                        </div>
+                    </div>
+                    <button class="sync-btn" onclick="syncPlayerStats()">
+                        <i class="fas fa-sync-alt"></i> Sincronizar Dados
+                    </button>
+                </div>
+            </section>
+
+            <!-- NOVA TELA: Histórico -->
+            <section id="history" class="screen">
+                <h2>Histórico de Otimizações</h2>
+                
+                <div class="history-stats">
+                    <div class="history-card">
+                        <i class="fas fa-rocket"></i>
+                        <div class="history-number" id="total-boosts">0</div>
+                        <div class="history-label">Total de Boosts</div>
+                    </div>
+                    <div class="history-card">
+                        <i class="fas fa-memory"></i>
+                        <div class="history-number" id="total-memory">0MB</div>
+                        <div class="history-label">Memória Liberada</div>
+                    </div>
+                    <div class="history-card">
+                        <i class="fas fa-clock"></i>
+                        <div class="history-number" id="last-boost">--</div>
+                        <div class="history-label">Último Boost</div>
+                    </div>
+                </div>
+
+                <div class="history-chart-container">
+                    <h3>Desempenho ao Longo do Tempo</h3>
+                    <canvas id="performance-chart" width="400" height="200"></canvas>
+                </div>
+
+                <div class="history-list" id="history-list">
+                    <h3>Otimizações Recentes</h3>
+                    <!-- Preenchido via JS -->
+                </div>
+
+                <button class="clear-history-btn" onclick="clearHistory()">
+                    <i class="fas fa-trash"></i> Limpar Histórico
+                </button>
             </section>
 
             <!-- Tela Configurações -->
             <section id="settings" class="screen">
                 <h2>Configurações</h2>
                 
+                <!-- Nuvem -->
+                <div class="settings-section">
+                    <h3><i class="fas fa-cloud"></i> Sincronização na Nuvem</h3>
+                    <div class="cloud-status" id="cloud-status">
+                        <div class="cloud-icon">
+                            <i class="fas fa-cloud"></i>
+                        </div>
+                        <div class="cloud-info">
+                            <span class="cloud-title">Backup Automático</span>
+                            <span class="cloud-detail" id="cloud-detail">Não conectado</span>
+                        </div>
+                        <button class="cloud-btn" id="cloud-btn" onclick="toggleCloudSync()">
+                            Conectar
+                        </button>
+                    </div>
+                    <div class="sync-options" id="sync-options">
+                        <label class="sync-item">
+                            <input type="checkbox" checked id="sync-settings">
+                            <span>Sincronizar configurações</span>
+                        </label>
+                        <label class="sync-item">
+                            <input type="checkbox" checked id="sync-history">
+                            <span>Sincronizar histórico</span>
+                        </label>
+                        <label class="sync-item">
+                            <input type="checkbox" id="sync-themes">
+                            <span>Sincronizar temas personalizados</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Aparência -->
+                <div class="settings-section">
+                    <h3>Aparência</h3>
+                    
+                    <div class="dark-mode-setting">
+                        <div class="setting-info">
+                            <i class="fas fa-adjust"></i>
+                            <div>
+                                <span>Modo Escuro Automático</span>
+                                <small>Seguir preferência do sistema</small>
+                            </div>
+                        </div>
+                        <select id="dark-mode-select" onchange="setDarkModePreference()">
+                            <option value="auto">Automático</option>
+                            <option value="dark">Sempre Escuro</option>
+                            <option value="light">Sempre Claro</option>
+                        </select>
+                    </div>
+
+                    <div class="theme-selector">
+                        <p>Tema do Aplicativo</p>
+                        <div class="theme-options">
+                            <button class="theme-dot active" data-theme="default" style="background: linear-gradient(45deg, #00D26A, #00A8E8)"></button>
+                            <button class="theme-dot" data-theme="freefire" style="background: linear-gradient(45deg, #FF6B00, #FFD700)"></button>
+                            <button class="theme-dot" data-theme="freefiremax" style="background: linear-gradient(45deg, #FF0055, #FF6B00)"></button>
+                            <button class="theme-dot" data-theme="pubg" style="background: linear-gradient(45deg, #FFD700, #FF6B00)"></button>
+                            <button class="theme-dot" data-theme="cod" style="background: linear-gradient(45deg, #00FFFF, #0080FF)"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Segurança -->
                 <div class="settings-section">
                     <h3>Segurança</h3>
                     <label class="setting-item">
@@ -159,26 +303,18 @@
                     </label>
                 </div>
 
-                <div class="settings-section">
-                    <h3>Aparência</h3>
-                    <div class="theme-selector">
-                        <p>Tema do Aplicativo</p>
-                        <div class="theme-options">
-                            <button class="theme-dot active" data-theme="default" style="background: linear-gradient(45deg, #00D26A, #00A8E8)"></button>
-                            <button class="theme-dot" data-theme="freefire" style="background: linear-gradient(45deg, #FF6B00, #FFD700)"></button>
-                            <button class="theme-dot" data-theme="freefiremax" style="background: linear-gradient(45deg, #FF0055, #FF6B00)"></button>
-                            <button class="theme-dot" data-theme="pubg" style="background: linear-gradient(45deg, #FFD700, #FF6B00)"></button>
-                            <button class="theme-dot" data-theme="cod" style="background: linear-gradient(45deg, #00FFFF, #0080FF)"></button>
-                        </div>
-                    </div>
-                </div>
-
+                <!-- Sobre -->
                 <div class="settings-section">
                     <h3>Sobre</h3>
                     <div class="about-card">
                         <h4>Game Booster Pro</h4>
-                        <p>Versão 1.0.0 - Web Edition</p>
-                        <p class="about-features">✓ 100% Seguro • ✓ Gratuito • ✓ Sem Anúncios</p>
+                        <p>Versão 2.0.0 - Web Edition</p>
+                        <div class="about-features">
+                            <span><i class="fas fa-cloud"></i> Nuvem</span>
+                            <span><i class="fas fa-chart-line"></i> Histórico</span>
+                            <span><i class="fas fa-gamepad"></i> API</span>
+                            <span><i class="fas fa-moon"></i> Auto Tema</span>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -198,6 +334,10 @@
                 <i class="fas fa-gamepad"></i>
                 <span>Jogos</span>
             </button>
+            <button class="nav-item" data-screen="history">
+                <i class="fas fa-chart-line"></i>
+                <span>Histórico</span>
+            </button>
             <button class="nav-item" data-screen="settings">
                 <i class="fas fa-cog"></i>
                 <span>Ajustes</span>
@@ -211,15 +351,42 @@
                 <i class="fas fa-rocket"></i>
                 <h3>OTIMIZANDO...</h3>
                 <div class="boost-steps">
-                    <div class="step" id="step1">✓ Analisando sistema</div>
+                    <div class="step" id="step1">○ Analisando sistema</div>
                     <div class="step" id="step2">○ Liberando memória</div>
                     <div class="step" id="step3">○ Fechando processos</div>
                     <div class="step" id="step4">○ Finalizando</div>
                 </div>
             </div>
         </div>
+
+        <!-- Toast de Notificação -->
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- Modal de Login na Nuvem -->
+        <div id="cloud-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3><i class="fas fa-cloud"></i> Conectar à Nuvem</h3>
+                <p>Escolha como deseja sincronizar seus dados:</p>
+                
+                <button class="cloud-provider" onclick="connectCloud('google')">
+                    <i class="fab fa-google"></i>
+                    Google Drive
+                </button>
+                <button class="cloud-provider" onclick="connectCloud('dropbox')">
+                    <i class="fab fa-dropbox"></i>
+                    Dropbox
+                </button>
+                <button class="cloud-provider" onclick="connectCloud('github')">
+                    <i class="fab fa-github"></i>
+                    GitHub Gist
+                </button>
+                
+                <button class="close-modal" onclick="closeCloudModal()">Cancelar</button>
+            </div>
+        </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
